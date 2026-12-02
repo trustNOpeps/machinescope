@@ -1,43 +1,19 @@
-# MachineScope
-Machine Intelligence / Applied AI for Engineering Systems.
+# MachineScope 2 — Machine Condition Analysis Workbench
 
-A dependency-free browser-local condition analysis dashboard. Import CSV, choose a numeric sensor channel, inspect median/MAD anomaly scores, and export JSON reports or CSV anomalies. Demo data are deterministic synthetic signals, not measurements from a real machine.
+[Public application](https://trustnopeps.github.io/trustNOpeps/apps/machinescope/) · Independent local-first engineering tool.
 
-[Portfolio — Engineering](https://trustnopeps.github.io/trustNOpeps/#project-machinescope) · [Method & case study](https://github.com/trustNOpeps/trustNOpeps/blob/main/projects/machinescope.md)
+## Workflow
+Import comma-delimited UTF-8 CSV (5 MiB, 50,000 records, 32 unique headers, dot decimals). Select sensor, enter its unit, select record order / known sampling rate / numeric timestamp column and seconds, milliseconds or microseconds. Inspect statistics, channel comparison, anomaly table, frequency spectrum and window trends. Download JSON report, channel/anomaly/spectrum/trend CSV, signal/spectrum PNG, print/PDF and full project JSON backup. Restore backup to resume; no automatic persistence or upload. Demo is deterministic synthetic data, not machine measurements.
 
-## Run
-Open `dist/index.html` directly in a modern browser. No build, API key, account or installation required for the offline application. Alternatively run `python3 -m http.server 8000 --directory dist` and open localhost:8000.
+## Methods and limits
+- Total RMS = sqrt(mean(x²)); AC RMS removes mean. Peak is absolute input peak, peak-to-peak max minus min; AC crest = AC peak / AC RMS, undefined at zero. Invalid samples excluded from statistics, not replaced with zeros. Per-channel units are labels, not converted; do not compare different physical quantities numerically.
+- Modified absolute z-score 0.67448975 × |x − median| / MAD. Strict threshold > 3.5 default. Full baseline or first 25% of records; ≥5 valid reference points. MAD zero yields infinite score for deviations. [NIST potential outlier reference](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm).
+- FFT requires ≥8 complete consecutive readings and explicit fs or increasing numeric timestamps. Timestamp intervals may deviate at most 1% from mean; no interpolation. Known fs assumes uniform sampling supplied by user. Radix-2 complex FFT, zero-padding to next power of two; normalization by sum of window coefficients; double positive-frequency amplitudes except DC and Nyquist. Optional periodic Hann / rectangular, optional mean removal. Grid fs/NFFT differs from record spacing fs/N; zero padding does not improve resolution. Dominant is largest non-DC bin, not a fault frequency label. Leakage, aliasing and sensor limitations apply. [SciPy signal processing](https://docs.scipy.org/doc/scipy/tutorial/signal.html).
+- Trend: non-overlapping record windows, final partial window retained, missing samples counted, max 2,000 windows. Charts are decimated for display with local extrema; exports use complete calculated data.
+- No trained ML, predictive maintenance, ISO vibration severity rating, bearing diagnosis, safety decision, physical validation or calibration claim. CWRU [bearing data download](https://engineering.case.edu/bearingdatacenter/download-data-file) is a reference only; no third-party dataset redistributed or validated.
+- Demo fs=256 Hz, 1,024 samples; vibration 2×sin(32 Hz) + 0.5×sin(64 Hz), spikes at zero-based 201/505/801, synthetic temperature and RPM. Sampling and units are set for demo only; imported data requires explicit mapping.
 
-## Test
-`node test.cjs` — 11 analysis/parser tests. `node --check dist/app.js` — syntax check.
+## Run / verify
+Serve dist using python3 -m http.server 8000 --directory dist or open index.html. No dependencies or external runtime requests. node --test test.cjs; node --check dist/core.js; node --check dist/app.js. Browser workflow uses Playwright Chromium. Data is memory-only; backup stores source and raw values, review before sharing. Restore validates schema and bounds. Print uses browser print-to-PDF; no certified report format.
 
-## Input
-UTF-8 CSV, comma delimiter, unique nonempty headers, decimal point, at most 5 MiB and 50,000 nonempty data rows. At least 5 valid numeric readings in the selected channel and reference baseline. Blank/invalid readings are excluded, counted, and not replaced by zero. CSV row numbers refer to parsed nonempty records including the header (multiline quoted fields and blank source lines may differ from physical text line numbers). Units are descriptive column names only; no conversion occurs.
-
-## Method
-Absolute modified z-score = 0.67448975 * abs(x - median) / MAD. Default threshold is strictly greater than 3.5. Baseline can use the whole dataset or first 25% of rows. A constant reference (MAD = 0) produces zero score at the median and an infinite score for deviations. JSON uses the string Infinity for that case. RMS is calculated over all valid input values; it is not an ISO vibration severity rating. This is transparent statistical analysis, not a trained AI model, fault diagnosis, remaining useful life prediction, or safety certification.
-
-The chart uses record order rather than elapsed time. Large series are sampled for rendering; statistics and exports always include every valid sample. The anomaly table shows up to 200 events, CSV includes all.
-
-## Privacy
-CSV content stays in browser memory, with no analytics or upload endpoint. Refresh clears imported data. Exported reports include source filename and selected readings: review before sharing. Hosting access is separate from application processing.
-
-## Files
-- `dist/index.html`: UI and guidance
-- `dist/style.css`: responsive charcoal / green design
-- `dist/core.js`: CSV parser, robust statistics, synthetic generator
-- `dist/app.js`: interactions, chart and exports
-- `test.cjs`: executable regression checks
-- `.openai/hosting.json`: legacy hosting identity; not used by GitHub Pages
-
-## Verification
-11 Node tests passed and JavaScript syntax checked. Desktop browser rendered correctly; channel switch, first-quarter baseline and demo reset verified. Mobile CSS is implemented but has not been tested in a mobile viewport. Browser file import/download have not been end-to-end exercised; parser and export implementation checked in source. Demo vibration identifies six injected outliers. No real-machine dataset validated.
-
-## GitHub Pages
-Live application: https://trustnopeps.github.io/trustNOpeps/apps/machinescope/
-
-Canonical source: https://github.com/trustNOpeps/machinescope (public).
-The contents of `dist/` are published unchanged to `apps/machinescope/` on the `gh-pages` branch of `trustNOpeps/trustNOpeps`. GitHub Pages serves that existing portfolio branch. There is no build step. For updates, run the checks above, copy all four dist files into that publishing directory, commit and push, then verify the Pages deployment and public URL. Changes to this source repository alone do not automatically update the portfolio deployment.
-
-## Rollback
-Restore a previous source commit and redeploy its matching static files. The app has no database or migration to reverse.
+Canonical repo dist is mirrored to portfolio gh-pages/apps/machinescope. Preserve existing hosting. Restore prior matching static files to roll back.
