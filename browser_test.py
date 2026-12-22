@@ -16,6 +16,9 @@ with sync_playwright() as p:
         page.goto('http://127.0.0.1:8000')
         assert page.locator('#dominant').inner_text()=='32'
         assert page.locator('#count').inner_text()=='1024'
+        page.locator('#rpm').fill('1920')
+        page.locator('#rpm').dispatch_event('change')
+        assert page.locator('#peakRows tr td:last-child').all_text_contents()[:2] == ['1','2']
         page.locator('#channel').select_option('2')
         assert page.locator('#unit').input_value()=='°C'
         page.locator('#channel').select_option('1')

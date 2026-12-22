@@ -1,4 +1,4 @@
-# MachineScope 2 — Machine Condition Analysis Workbench
+# MachineScope 2.1 — Machine Condition Analysis Workbench
 
 [Public application](https://trustnopeps.github.io/trustNOpeps/apps/machinescope/) · Independent local-first engineering tool.
 
@@ -17,3 +17,9 @@ Import comma-delimited UTF-8 CSV (5 MiB, 50,000 records, 32 unique headers, dot 
 Serve dist using python3 -m http.server 8000 --directory dist or open index.html. No dependencies or external runtime requests. node --test test.cjs; node --check dist/core.js; node --check dist/app.js. Browser workflow uses Playwright Chromium. Data is memory-only; backup stores source and raw values, review before sharing. Restore validates schema and bounds. Print uses browser print-to-PDF; no certified report format.
 
 Canonical repo dist is mirrored to portfolio gh-pages/apps/machinescope. Preserve existing hosting. Restore prior matching static files to roll back.
+
+## 2.1 release and quick check
+
+Open the demo and enter 1920 rpm in Spectrum. At a steady 32 revolutions/s the 32 and 64 Hz peaks correspond to orders 1 and 2. Up to five local maxima above a relative amplitude floor of 1e-6 of the dominant non-DC amplitude are shown. The first bin must exceed DC. Side lobes and noise can appear. This is a frequency ratio for fixed speed, not tachometer-based order tracking. Report JSON and print include peak results. Old schema 2 backups remain supported. Save a backup before replacing the session. Restore accepts up to 36 MiB to allow JSON encoding overhead.
+
+See [engineering checks and pilot economics](docs/validation.md) and [release review](docs/release.md).

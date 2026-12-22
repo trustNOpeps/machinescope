@@ -25,3 +25,74 @@ test('trend partial and missing',()=>{let r=C.trend([1,1,1,1,1,2,2,''],5);a.equa
 test('demo dominant 32Hz',()=>{let d=C.demo();let r=C.fft(d.rows.map(x=>x[1]),256);near(r.dominant.frequency,32);});
 test('raw CSV restore round-trip',()=>a.deepEqual(C.parseCSV(C.rawCSV(C.demo())),C.demo()));
 test('safe exported spreadsheet text',()=>a.match(C.csv([['=1+1',-2]]),/"'=1\+1","-2"/));
+
+test('NIST NumAcc1, sample SD 1 converted to population AC RMS',()=>{
+ // https://www.itl.nist.gov/div898/strd/univ/data/NumAcc1.dat
+ const r=C.metrics([10000001,10000003,10000002]);
+ a.equal(r.mean,10000002);
+ near(r.acRms,Math.sqrt(2/3),1e-12);
+});
+test('constant decimal signal has no AC crest or dominant frequency',()=>{
+ const v=Array(50000).fill(0.1), r=C.metrics(v);
+ a.equal(r.mean,0.1);a.equal(r.rms,0.1);a.equal(r.acRms,0);a.equal(r.acCrest,null);
+ for(const w of ['rect','hann'])for(const detrend of [true,false]){
+   const fft=C.fft(v,100,w,detrend);
+   a.equal(fft.dominant,null);near(fft.bins[0].amplitude,detrend?0:0.1,1e-12);
+ }
+});
+test('small AC signal on large DC offset retains amplitude and dominant frequency',()=>{
+ const hi=1e15, v=Array.from({length:64},(_,i)=>hi+(i%2?0.125:0));
+ const r=C.metrics(v);a.equal(r.acRms,0.0625);a.equal(r.acCrest,1);
+ for(const w of ['hann','rect']){
+   const f=C.fft(v,64,w);a.equal(f.dominant.frequency,32);near(f.dominant.amplitude,0.0625,1e-12);
+ }
+});
+test('cancellation and tiny values',()=>{
+ a.equal(C.metrics([1e50,1,-1e50]).mean,1/3);
+ a.equal(C.metrics([1e-200,-1e-200]).rms,1e-200);
+ a.equal(C.numeric('1e-400'),false);a.equal(C.numeric('0e-400'),true);
+ a.throws(()=>C.metrics([NaN]));
+});
+test('preserve explicit gaps so FFT cannot silently compress time',()=>{
+ const d=C.parseCSV('x,y\n0,5\n1,5\n,\n3,4\n4,6\n5,0\n6,4\n7,1\n8,2\n');
+ const v=d.rows.map(r=>r[1]);a.equal(C.analyze(v).missing,1);a.throws(()=>C.fft(v,10));
+ a.equal(C.parseCSV('x\n1\n""\n2\n').rows.length,3);
+});
+test('CSV bounded by UTF-8 bytes and column count, NUL rejected',()=>{
+ a.throws(()=>C.parseCSV('x\n'+'€'.repeat(1800000)));
+ a.throws(()=>C.parseCSV('x\n'+','.repeat(32)));
+ a.throws(()=>C.parseCSV('x\n2\x00'));
+});
+test('backup schema and normalized headers',()=>{
+ const d={headers:[' t ','x'],rows:[['1','2']]};a.deepEqual(C.validateData(d).headers,['t','x']);
+ a.throws(()=>C.validateData({...d,headers:['x',' x']}));
+ a.throws(()=>C.validateData({...d,rows:[['1',null]]}));
+ a.throws(()=>C.validateData({...d,rows:[['1']]}));
+ a.throws(()=>C.validateData({...d,rows:Array(50001).fill(['0','0'])}));
+});
+test('reject sparse FFT and out-of-range sampling rates',()=>{
+ const v=Array(8).fill(1);
+ for(const f of [1e-7,1e8])a.throws(()=>C.fft(v,f));
+ delete v[3];a.throws(()=>C.fft(v,8));
+});
+test('timestamps accept 1% and reject larger deviation',()=>{
+ near(C.sampling([[0],[99],[200]],'time',0,0,0.001).fs,10);
+ a.throws(()=>C.sampling([[0],[98.99],[200]],'time',0,0,0.001));
+});
+test('first quarter baseline preserves missing record indices',()=>{
+ const s=['',1,2,3,4,5,...Array(18).fill(20)];
+ const r=C.analyze(s,3.5,6);a.equal(r.referenceCount,5);a.equal(r.flags.length,18);a.equal(r.flags[0].i,6);
+ a.throws(()=>C.analyze(s,3.5,25));a.throws(()=>C.analyze(s,3.5,0.5));
+});
+test('Hann zero-padded amplitudes match independent direct transform',()=>{
+ const v=wave(35,80,12,4,0.8);
+ const f=C.fft(v,80,'hann',false);
+ for(let k=0;k<=32;k++){
+   let re=0,im=0;
+   v.forEach((x,i)=>{
+     const y=x*Math.sin(Math.PI*i/35)**2, a=-2*Math.PI*k*i/64;
+     re+=y*Math.cos(a);im+=y*Math.sin(a);
+   });
+   near(f.bins[k].amplitude,Math.hypot(re,im)/17.5*(k===0||k===32?1:2),1e-12);
+ }
+});

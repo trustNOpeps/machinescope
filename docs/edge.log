@@ -1,0 +1,40 @@
+Edge Edg/159.0.4402.78 Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0
+320 568 {"count":"1024","dom":"32","w":320,"t":149.30000007152557,"overflow":[]}
+360 800 {"count":"1024","dom":"32","w":360,"t":58.299999952316284,"overflow":[]}
+375 667 {"count":"1024","dom":"32","w":375,"t":46.199999928474426,"overflow":[]}
+390 844 {"count":"1024","dom":"32","w":390,"t":40.799999952316284,"overflow":[]}
+412 915 {"count":"1024","dom":"32","w":412,"t":41.799999952316284,"overflow":[]}
+430 932 {"count":"1024","dom":"32","w":430,"t":44.799999952316284,"overflow":[]}
+568 320 {"count":"1024","dom":"32","w":568,"t":49.199999928474426,"overflow":[]}
+667 375 {"count":"1024","dom":"32","w":667,"t":52.5,"overflow":[]}
+812 375 {"count":"1024","dom":"32","w":812,"t":44.39999997615814,"overflow":[]}
+844 390 {"count":"1024","dom":"32","w":844,"t":40.89999997615814,"overflow":[]}
+932 430 {"count":"1024","dom":"32","w":932,"t":38.60000002384186,"overflow":[]}
+768 1024 {"count":"1024","dom":"32","w":753,"t":49.60000002384186,"overflow":[]}
+820 1180 {"count":"1024","dom":"32","w":805,"t":60,"overflow":[]}
+1024 768 {"count":"1024","dom":"32","w":1009,"t":65.39999997615814,"overflow":[]}
+1024 1366 {"count":"1024","dom":"32","w":1009,"t":39.39999997615814,"overflow":[]}
+1280 720 {"count":"1024","dom":"32","w":1265,"t":48.89999997615814,"overflow":[]}
+1366 768 {"count":"1024","dom":"32","w":1351,"t":53.800000071525574,"overflow":[]}
+1440 900 {"count":"1024","dom":"32","w":1425,"t":58.60000002384186,"overflow":[]}
+1536 864 {"count":"1024","dom":"32","w":1521,"t":54.39999997615814,"overflow":[]}
+1920 1080 {"count":"1024","dom":"32","w":1905,"t":56,"overflow":[]}
+2560 1440 {"count":"1024","dom":"32","w":2545,"t":55.60000002384186,"overflow":[]}
+peaks [
+  [ '32', '2.0435', '1' ],
+  [ '64', '0.56094', '2' ],
+  [ '96', '0.060941', '3' ],
+  [ '30.25', '0.059503', '0.94531' ],
+  [ '62.25', '0.059503', '1.9453' ]
+]
+export machinescope-report.json 6152
+backup machinescope-project.json 51059
+png machinescope-signal.png 104048
+fftpng machinescope-spectrum.png 70068
+spectrumcsv machinescope-spectrum.csv 15677
+trendcsv machinescope-trend.csv 569
+metricscsv machinescope-channels.csv 464
+csv machinescope-anomalies.csv 152
+sample machinescope-demo-synthetic.csv 49715
+PASS demo, orders, all downloads, import, restore, invalid restore, invalid rate, reset
+[] []
