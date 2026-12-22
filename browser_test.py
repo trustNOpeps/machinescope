@@ -49,8 +49,21 @@ with sync_playwright() as p:
         assert page.locator('#trendrows tr').count()==4
         page.evaluate("window.print=()=>{window.__report=document.getElementById('printsheet').innerText}")
         page.locator('#print').click()
+        assert 'MachineScope / Laporan analisis' in page.evaluate('window.__report')
+        assert page.locator('html').get_attribute('lang')=='id'
+        assert page.locator('h1').inner_text()=='Dengarkan mesin Anda.'
+        page.locator('#language').select_option('en')
+        assert page.locator('h1').inner_text()=='Listen to your machine.'
+        assert page.locator('#rpm').input_value()=='1920'
+        assert page.locator('#dominant').inner_text()=='32'
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+        page.locator('#print').click()
         assert 'MachineScope / Analysis report' in page.evaluate('window.__report')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),width
+        page.reload()
+        assert page.locator('html').get_attribute('lang')=='en'
+        page.locator('#language').select_option('id')
+        assert page.locator('#count').inner_text()=='1024'
         assert not errors,errors
         print('PASS viewport',width,'FFT, mapping, irregular rejection, CSV, PNG, JSON restore, trend, print',flush=True)
         c.close()

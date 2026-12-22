@@ -23,3 +23,9 @@ Canonical repo dist is mirrored to portfolio gh-pages/apps/machinescope. Preserv
 Open the demo and enter 1920 rpm in Spectrum. At a steady 32 revolutions/s the 32 and 64 Hz peaks correspond to orders 1 and 2. Up to five local maxima above a relative amplitude floor of 1e-6 of the dominant non-DC amplitude are shown. The first bin must exceed DC. Side lobes and noise can appear. This is a frequency ratio for fixed speed, not tachometer-based order tracking. Report JSON and print include peak results. Old schema 2 backups remain supported. Save a backup before replacing the session. Restore accepts up to 36 MiB to allow JSON encoding overhead.
 
 See [engineering checks and pilot economics](docs/validation.md) and [release review](docs/release.md).
+
+## Bahasa Indonesia / English
+
+Pilih Indonesia atau English di bagian atas halaman. Bahasa awal adalah Indonesia. Pilihan tersimpan di browser bila penyimpanan lokal tersedia. Simpan cadangan JSON sebelum memuat ulang halaman.
+
+Use the header language selector to switch without losing the current capture. Only the language preference is saved locally. Reloading clears the capture. CSV columns, JSON keys, original sensor labels and numerical conventions stay stable across languages. Printed reports and chart labels use the selected language.
