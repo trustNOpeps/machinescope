@@ -1,4 +1,4 @@
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 import pathlib,tempfile,shutil,urllib.request,time,json
 for i in range(20):
     try:
@@ -36,13 +36,13 @@ with sync_playwright() as p:
             csv=path/'irregular.csv'
             csv.write_text('time,sensor\n0,1\n1,2\n2,3\n4,4\n5,5\n6,6\n7,7\n8,8\n')
             page.locator('#file').set_input_files(csv)
-            page.wait_for_function("document.getElementById('source').textContent==='irregular.csv'")
+            expect(page.locator('#source')).to_have_text('irregular.csv')
             page.locator('#channel').select_option('1')
             page.locator('#mode').select_option('time')
             assert page.locator('#spectrumcsv').is_disabled()
             assert 'tidak seragam' in page.locator('#samplingnote').inner_text()
             page.locator('#restore').set_input_files(path/'project.json')
-            page.wait_for_function("document.getElementById('dominant').textContent==='32'")
+            expect(page.locator('#dominant')).to_have_text('32')
             assert page.locator('#spectrumcsv').is_enabled()
         page.locator('#size').fill('256')
         page.locator('#size').dispatch_event('change')
